@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#f7b9c1">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <title>Rosa Mosqueta · Turnos de manicuría</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sacramento&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:#fff;--tx:#4a2a32;--rosa:#f7b9c1;--coral:#d94f66}
 @media(prefers-color-scheme:dark){:root{--bg:#1f1418;--tx:#fbe9ec;--rosa:#8e4453;--coral:#ff8b9e}}
@@ -48,9 +48,6 @@ select,input{width:100%;padding:13px;font:inherit;background:var(--bg);color:var
 dialog{max-width:min(420px,92vw);border:0;border-radius:18px;background:var(--bg);color:var(--tx);overflow-wrap:anywhere}
 footer{background:var(--rosa);text-align:center;padding:32px 20px;margin-top:64px}
 
-.letras b i{display:inline-block;font-style:normal;animation:entrar .8s cubic-bezier(.2,1.6,.4,1) both,flotar 3.5s ease-in-out 1.2s infinite}
-.letras b i:nth-child(2){animation-delay:.15s,1.4s}.letras b i:nth-child(3){animation-delay:.3s,1.6s}.letras b i:nth-child(4){animation-delay:.45s,1.8s}
-@keyframes entrar{from{opacity:0;transform:translateY(80px) scale(.5) rotate(-12deg)}}
 @keyframes flotar{50%{transform:translateY(-10px)}}
 .letras img{animation:aparecer 1s .7s both}
 @keyframes aparecer{from{opacity:0;scale:.8}}
@@ -71,12 +68,15 @@ form .btn:last-of-type{background:var(--coral);border-color:var(--coral);color:v
 #instalar[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.ver{opacity:1;transform:none}}
 .desc{display:inline-block;background:#b8324a;color:#fff;border-radius:30px;padding:2px 12px;font-size:.95rem;font-weight:800;vertical-align:middle}
+.letras b{font-family:Sacramento,cursive;font-weight:400;font-size:clamp(7rem,32vw,20rem);letter-spacing:0;padding-top:.15em}
+.letras span{display:inline-block;padding:0 .15em;animation:escribir 1.8s ease-out both,flotar 4s ease-in-out 2s infinite}
+@keyframes escribir{from{clip-path:inset(-20% 100% -20% 0);opacity:.3}to{clip-path:inset(-20% 0 -20% 0)}}
 </style>
 </head>
 <body>
 <header class="hero">
   <nav class="in"><img src="logo.png" alt="Rosa Mosqueta" onerror="this.replaceWith('Rosa Mosqueta')"><a class="btn" href="#turno">Reservar</a></nav>
-  <div class="letras"><b aria-hidden="true"><i>U</i><i>Ñ</i><i>A</i><i>S</i></b><img src="portada.png" alt="" onerror="this.remove()"></div>
+  <div class="letras"><b aria-hidden="true"><span>Uñas</span></b><img src="portada.png" alt="" onerror="this.remove()"></div>
   <h1>Rosa Mosqueta, nails by Mel</h1>
   <a class="btn" href="#servicios">Ver servicios</a>
   <p>Paraná 1560, Cañada de Gómez</p>
