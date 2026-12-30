@@ -36,6 +36,12 @@ h2{color:var(--coral);text-align:center;font-weight:800;font-size:1.8rem;margin:
 form{max-width:520px;margin:auto;display:grid;gap:14px}
 select,input{width:100%;padding:13px;font:inherit;background:var(--bg);color:var(--tx);border:2px solid var(--rosa);border-radius:14px}
 #aviso{margin:0;text-align:center;font-weight:600}
+.carro{position:fixed;right:16px;bottom:16px;background:var(--coral);color:var(--bg);border-radius:40px;padding:12px 20px;font-weight:600;text-decoration:none;box-shadow:0 8px 20px #0004}
+.carro[hidden]{display:none}
+#items{list-style:none;padding:0;margin:0}
+#items li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--rosa)}
+#items button{border:0;background:none;color:var(--coral);cursor:pointer;font:inherit}
+dialog{max-width:min(420px,92vw);border:0;border-radius:18px;background:var(--bg);color:var(--tx);overflow-wrap:anywhere}
 footer{background:var(--rosa);text-align:center;padding:32px 20px;margin-top:64px}
 </style>
 </head>
@@ -62,13 +68,27 @@ footer{background:var(--rosa);text-align:center;padding:32px 20px;margin-top:64p
 
   <h2 id="turno">Tu turno</h2>
   <form id="form">
-    <select id="servicio" required aria-label="Servicio"></select>
+    <ul id="items"></ul>
+    <input id="nombre" required maxlength="60" placeholder="Tu nombre" aria-label="Tu nombre">
     <input type="date" id="dia" required aria-label="Día">
     <select id="hora" required aria-label="Horario"><option value="">Elegí primero el día</option></select>
     <p id="aviso" aria-live="polite">Atención de lunes a viernes.</p>
-    <button class="btn">Consultar por WhatsApp</button>
+    <button class="btn" type="button" id="pagar">Pagar ahora</button>
+    <label><input type="checkbox" id="pague" style="width:auto"> Ya transferí y voy a enviar el comprobante</label>
+    <button class="btn">Pedir turno por WhatsApp</button>
   </form>
 </main>
+
+<dialog id="pago">
+  <h3>Datos para transferir</h3>
+  <p id="monto"></p>
+  <p>Melisa Estefania Avila<br>Mercado Pago</p>
+  <p>Alias: <strong id="alias"></strong> <button type="button" data-copiar="alias">Copiar</button></p>
+  <p>Después adjuntá la captura en el chat de WhatsApp.</p>
+  <form method="dialog"><button class="btn">Cerrar</button></form>
+</dialog>
+
+<a class="carro" id="carro" href="#turno" hidden></a>
 
 <footer>
   <p><a href="https://instagram.com/rosamosqueta_manicuria" target="_blank" rel="noopener">Instagram @rosamosqueta_manicuria</a></p>
@@ -76,10 +96,10 @@ footer{background:var(--rosa);text-align:center;padding:32px 20px;margin-top:64p
   <p>Lunes a viernes, 8:30 a 11:30 y 14:00 a 20:00</p>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
 <script>
-const URL_CSV = 'https://docs.google.com/spreadsheets/d/1z3Scif6IUWygZvBpl3r51huW7_wb2vpZCC3spRD83SM/gviz/tq?tqx=out:csv&headers=1';
+const ALIAS = 'melisaavilamp'; // alias para transferencias
 
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwZXYYVIyPaDil3gwgfO9l13wngk2emLqYnR3fduqTUrlWozr-ePD6EcJkHFdheX1zzlQ/exec'; // pegá acá la URL /exec de Apps Script
 const HORARIOS = ['08:30','10:00','14:00','15:30','17:00','18:30'];
 const BASE = ['Esmaltado semipermanente','Capping','Soft gel','Retirado'].map(servicio => ({ servicio }));
 const COLORES = ['#f8a5ae','#c4d68a','#ffcc85','#d5c2ee'];
@@ -89,22 +109,36 @@ const el = (tag, props = {}, ...hijos) => { const n = Object.assign(document.cre
 const lindo = s => { const t = s.trim().replace(/-/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); };
 const num = v => Number(String(v || '').replace(/\D/g, ''));
 const plata = n => '$' + n.toLocaleString('es-AR');
-// "Soft gel" busca la foto soft-gel.jpg
-const archivo = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().replace(/\s+/g, '-') + '.jpg';
+// "Soft gel" busca soft-gel.jpg, .jpeg, .png o .webp
+const base = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().replace(/\s+/g, '-');
+
+const carrito = new Map(); // nombre -> precio
+const total = () => [...carrito.values()].reduce((a, b) => a + b, 0);
+function pintar() {
+  $('#items').replaceChildren(...(carrito.size ? [...carrito].map(([nombre, precio]) => {
+    const quitar = el('button', { type: 'button' }, 'Quitar');
+    quitar.onclick = () => { carrito.delete(nombre); pintar(); };
+    return el('li', {}, el('span', {}, nombre), el('span', {}, precio ? plata(precio) : 'a consultar', ' ', quitar));
+  }).concat(el('li', {}, el('strong', {}, 'Total'), el('strong', {}, plata(total())))) : [el('li', {}, 'Tu carrito está vacío. Agregá un servicio.')]));
+  $('#carro').hidden = !carrito.size;
+  $('#carro').textContent = `🛒 ${carrito.size} · ${plata(total())}`;
+}
 
 function mostrar(filas) {
   const datos = filas.filter(f => f.servicio);
-  $('#servicio').replaceChildren(new Option('Elegí un servicio', ''), ...datos.map(f => new Option(lindo(f.servicio))));
   $('#lista').replaceChildren(...datos.map((f, i) => {
     const precio = num(f.precio), oferta = num(f.oferta);
     const valor = el('p', { className: 'precio' });
     if (!precio) valor.append('Consultar precio');
     else if (oferta && oferta < precio) valor.append(el('s', {}, plata(precio)), plata(oferta));
     else valor.append(plata(precio));
-    const foto = el('img', { src: archivo(f.servicio), alt: lindo(f.servicio), loading: 'lazy' });
-    foto.onerror = () => foto.replaceWith('Foto: ' + archivo(f.servicio));
-    const boton = el('button', { className: 'btn', type: 'button' }, 'Reservar');
-    boton.onclick = () => { $('#servicio').value = lindo(f.servicio); $('#turno').scrollIntoView(); };
+    const exts = ['jpg', 'jpeg', 'png', 'webp', 'JPG'];
+    const foto = el('img', { alt: lindo(f.servicio) });
+    foto.onerror = () => exts.length ? foto.src = base(f.servicio) + '.' + exts.shift() : foto.replaceWith('Falta la foto: ' + base(f.servicio) + '.jpg');
+    foto.src = base(f.servicio) + '.' + exts.shift();
+    const boton = el('button', { className: 'btn', type: 'button' }, 'Agregar al carrito');
+    const final = oferta && oferta < precio ? oferta : precio;
+    boton.onclick = () => { carrito.set(lindo(f.servicio), final); pintar(); };
     const bloque = el('article', { className: 'serv' },
       el('div', { className: 'foto' }, foto),
       el('div', { className: 'info' }, el('h3', {}, lindo(f.servicio)), el('div', {}, 'Turno de 1 hora y media'), valor, boton));
@@ -115,23 +149,54 @@ function mostrar(filas) {
 
 const iso = d => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 $('#dia').min = iso(new Date());
-$('#dia').onchange = () => {
+async function horarios() {
   const v = $('#dia').value, dia = new Date(v + 'T12:00').getDay();
-  const libres = dia > 0 && dia < 6 ? HORARIOS.filter(h => new Date(v + 'T' + h) > new Date()) : [];
+  let libres = dia > 0 && dia < 6 ? HORARIOS.filter(h => new Date(v + 'T' + h) > new Date()) : [];
+  $('#hora').replaceChildren(new Option('Buscando horarios…', ''));
+  try {
+    if (SCRIPT_URL && libres.length) {
+      const { ocupados } = await (await fetch(SCRIPT_URL + '?fecha=' + v)).json();
+      libres = libres.filter(h => !ocupados.includes(h));
+    }
+  } catch { $('#aviso').textContent = 'No pudimos ver la agenda. Probá de nuevo.'; libres = []; }
+  if (v !== $('#dia').value) return;
   $('#hora').replaceChildren(new Option(libres.length ? 'Elegí un horario' : 'Sin horarios ese día', ''), ...libres.map(h => new Option(h)));
-  $('#aviso').textContent = libres.length ? 'El turno queda confirmado cuando Mel responde.' : 'Elegí un día de lunes a viernes con horarios disponibles.';
-};
-$('#form').onsubmit = e => {
+}
+$('#dia').onchange = horarios;
+$('#form').onsubmit = async e => {
   e.preventDefault();
-  const fecha = $('#dia').value.split('-').reverse().join('/');
-  const msg = `Hola Mel, quiero un turno para ${$('#servicio').value} el ${fecha} a las ${$('#hora').value}. ¿Está disponible?`;
-  window.open('https://wa.me/5493471515058?text=' + encodeURIComponent(msg), '_blank');
+  if (!carrito.size) return $('#aviso').textContent = 'Agregá al menos un servicio al carrito.';
+  const boton = e.submitter, v = $('#dia').value, hora = $('#hora').value, nombre = $('#nombre').value.trim();
+  const detalle = [...carrito].map(([n, p]) => `${n} (${p ? plata(p) : 'a consultar'})`);
+  if (SCRIPT_URL) {
+    boton.disabled = true;
+    $('#aviso').textContent = 'Guardando tu turno…';
+    try {
+      const r = await (await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ fecha: v, hora, nombre, servicios: detalle.join(', '), total: total() }) })).json();
+      if (!r.ok) {
+        await horarios();
+        $('#aviso').textContent = r.ocupado ? 'Ese horario se acaba de ocupar. Elegí otro.' : 'No se pudo agendar. Revisá los datos.';
+        return;
+      }
+    } catch { $('#aviso').textContent = 'No pudimos agendar. Escribile a Mel por WhatsApp.'; return; }
+    finally { boton.disabled = false; }
+  }
+  const msg = `Hola Mel, soy ${nombre}. Quiero un turno el ${v.split('-').reverse().join('/')} a las ${hora}.\n\n${detalle.join('\n')}\nTotal: ${plata(total())}${$('#pague').checked ? '\n\nYa transferí. Te adjunto el comprobante en este chat.' : ''}`;
+  $('#aviso').textContent = 'Listo. Enviá el mensaje de WhatsApp para que Mel confirme.';
+  location.href = 'https://wa.me/5493471515058?text=' + encodeURIComponent(msg);
 };
 
+pintar();
 mostrar(BASE);
-if (URL_CSV) Papa.parse(URL_CSV, { download: true, header: true, skipEmptyLines: true,
-  transformHeader: h => h.trim().toLowerCase(),
-  complete: r => { if (r.data.some(f => f.servicio)) mostrar(r.data); } });
+if (SCRIPT_URL) fetch(SCRIPT_URL).then(r => r.json())
+  .then(r => { if (r.precios && r.precios.length) mostrar(r.precios); }).catch(() => {});
+
+$('#pagar').onclick = () => { $('#monto').textContent = carrito.size ? 'Total: ' + plata(total()) : ''; $('#pago').showModal(); };
+document.querySelectorAll('[data-copiar]').forEach(b => b.onclick = async () => {
+  try { await navigator.clipboard.writeText(ALIAS); b.textContent = 'Copiado'; }
+  catch { b.textContent = 'Copialo a mano'; }
+});
+$('#alias').textContent = ALIAS || 'a confirmar';
 </script>
 </body>
 </html>
