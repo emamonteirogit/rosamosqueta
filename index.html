@@ -18,7 +18,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 Poppins,sans-se
 .in{max-width:960px;margin:auto;padding:0 20px}
 a{color:inherit}
 nav{display:flex;justify-content:space-between;align-items:center;padding-top:16px;padding-bottom:8px}
-nav img{height:68px;width:68px;object-fit:contain;background:#fff;border-radius:50%;padding:6px;box-shadow:0 4px 12px #0003}
+nav img{height:120px;width:120px;object-fit:contain;background:#fff;border-radius:50%;padding:8px;box-shadow:0 4px 12px #0003}
 .hero{background:var(--rosa);text-align:center}
 .letras{position:relative;display:flex;justify-content:center;align-items:center;height:clamp(260px,46vw,430px)}
 .letras b{font-size:clamp(5rem,23vw,15rem);font-weight:800;color:#fff;letter-spacing:.02em;line-height:1}
@@ -70,6 +70,7 @@ form .btn:last-of-type{background:var(--coral);border-color:var(--coral);color:v
 @keyframes latido{50%{transform:scale(1.06)}}
 #instalar[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.ver{opacity:1;transform:none}}
+.desc{display:inline-block;background:#b8324a;color:#fff;border-radius:30px;padding:2px 12px;font-size:.95rem;font-weight:800;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -160,7 +161,7 @@ function mostrar(filas) {
     const precio = num(f.precio), oferta = num(f.oferta);
     const valor = el('p', { className: 'precio' });
     if (!precio) valor.append('Consultar precio');
-    else if (oferta && oferta < precio) valor.append(el('s', {}, plata(precio)), plata(oferta));
+    else if (oferta && oferta < precio) valor.append(el('s', {}, plata(precio)), plata(oferta), ' ', el('span', { className: 'desc' }, `-${Math.round((1 - oferta / precio) * 100)}%`));
     else valor.append(plata(precio));
     const n = base(f.servicio);
     const nombres = [n, n.charAt(0).toUpperCase() + n.slice(1), ...(n === 'capping' ? ['kapping', 'Kapping'] : [])];

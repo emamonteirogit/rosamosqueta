@@ -1,5 +1,5 @@
 // Primero internet; si no hay conexión, usa la copia guardada
-const CACHE = 'rm-v1';
+const CACHE = 'rm-v2';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(clients.claim()));
 self.addEventListener('fetch', e => {
