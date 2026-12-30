@@ -14,7 +14,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 Poppins,sans-se
 .in{max-width:960px;margin:auto;padding:0 20px}
 a{color:inherit}
 nav{display:flex;justify-content:space-between;align-items:center;padding-top:16px;padding-bottom:8px}
-nav img{height:52px}
+nav img{height:68px;width:68px;object-fit:contain;background:#fff;border-radius:50%;padding:6px;box-shadow:0 4px 12px #0003}
 .hero{background:var(--rosa);text-align:center}
 .letras{position:relative;display:flex;justify-content:center;align-items:center;height:clamp(260px,46vw,430px)}
 .letras b{font-size:clamp(5rem,23vw,15rem);font-weight:800;color:#fff;letter-spacing:.02em;line-height:1}
@@ -132,10 +132,12 @@ function mostrar(filas) {
     if (!precio) valor.append('Consultar precio');
     else if (oferta && oferta < precio) valor.append(el('s', {}, plata(precio)), plata(oferta));
     else valor.append(plata(precio));
-    const exts = ['jpg', 'jpeg', 'png', 'webp', 'JPG'];
+    const n = base(f.servicio);
+    const nombres = [n, n.charAt(0).toUpperCase() + n.slice(1), ...(n === 'capping' ? ['kapping', 'Kapping'] : [])];
+    const rutas = nombres.flatMap(x => ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG'].map(e => x + '.' + e));
     const foto = el('img', { alt: lindo(f.servicio) });
-    foto.onerror = () => exts.length ? foto.src = base(f.servicio) + '.' + exts.shift() : foto.replaceWith('Falta la foto: ' + base(f.servicio) + '.jpg');
-    foto.src = base(f.servicio) + '.' + exts.shift();
+    foto.onerror = () => rutas.length ? foto.src = rutas.shift() : foto.replaceWith('Falta la foto: ' + n + '.jpg');
+    foto.src = rutas.shift();
     const boton = el('button', { className: 'btn', type: 'button' }, 'Agregar al carrito');
     const final = oferta && oferta < precio ? oferta : precio;
     boton.onclick = () => { carrito.set(lindo(f.servicio), final); pintar(); };
