@@ -17,7 +17,12 @@ nav{display:flex;justify-content:space-between;align-items:center;padding-top:16
 nav img{height:68px;width:68px;object-fit:contain;background:#fff;border-radius:50%;padding:6px;box-shadow:0 4px 12px #0003}
 .hero{background:var(--rosa);text-align:center}
 .letras{position:relative;display:flex;justify-content:center;align-items:center;height:clamp(260px,46vw,430px)}
-.letras b{font-size:clamp(5rem,23vw,15rem);font-weight:800;color:#fff;letter-spacing:.02em;line-height:1}
+.letras svg{width:min(100%,760px);height:auto;overflow:visible}
+.rm-mano{pointer-events:none}
+.letras{cursor:pointer;z-index:1}
+.letras img{transition:opacity .9s}
+.letras.pintando img{opacity:0}
+.letras.pintando{z-index:2}
 .letras img{position:absolute;height:80%;max-width:70%;object-fit:contain;filter:drop-shadow(0 18px 20px #0003)}
 .btn{display:inline-block;padding:11px 30px;border:2px solid currentColor;border-radius:40px;background:none;color:inherit;font:600 .95rem Poppins,sans-serif;text-decoration:none;cursor:pointer}
 .ola{display:block;width:100%;height:70px;fill:var(--rosa)}
@@ -43,12 +48,117 @@ select,input{width:100%;padding:13px;font:inherit;background:var(--bg);color:var
 #items button{border:0;background:none;color:var(--coral);cursor:pointer;font:inherit}
 dialog{max-width:min(420px,92vw);border:0;border-radius:18px;background:var(--bg);color:var(--tx);overflow-wrap:anywhere}
 footer{background:var(--rosa);text-align:center;padding:32px 20px;margin-top:64px}
+.hero{display:flow-root}
+.redes{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.red{display:flex;align-items:center;gap:12px;width:min(300px,100%);padding:10px 22px 10px 10px;border-radius:50px;background:var(--bg);text-align:left;text-decoration:none;line-height:1.3;box-shadow:0 6px 16px #0002;transition:transform .25s,box-shadow .25s}
+.red small{display:block;opacity:.75}
+.red .ico{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;flex:none;transition:transform .25s}
+.red .ico svg{width:26px;height:26px;fill:#fff}
+.ig .ico{background:linear-gradient(45deg,#f09433,#dc2743 50%,#8a3ab9)}
+.wa .ico{background:#1faf54}
+.red:hover,.red:focus-visible{transform:translateY(-4px);box-shadow:0 12px 24px #0003}
+.red:hover .ico{transform:rotate(-8deg) scale(1.08)}
+.red:active{transform:scale(.97)}
+/* entrada suave de la portada */
+@media(prefers-reduced-motion:no-preference){
+  .hero nav,.hero h1,.hero h1~.btn,.hero h1~p{animation:subir .9s cubic-bezier(.22,.8,.3,1) both}
+  .hero h1{animation-delay:.25s}
+  .hero h1~.btn{animation-delay:.45s}
+  .hero h1~p{animation-delay:.6s}
+  .letras img{transition:opacity 1.2s ease,transform 1.2s cubic-bezier(.22,.8,.3,1)}
+  .letras.pintando img{transform:translateY(36px) scale(.94);transition:none}
+}
+@keyframes subir{from{opacity:0;transform:translateY(26px)}}
 </style>
 </head>
 <body>
 <header class="hero">
   <nav class="in"><img src="logo.png" alt="Rosa Mosqueta" onerror="this.replaceWith('Rosa Mosqueta')"><a class="btn" href="#turno">Reservar</a></nav>
-  <div class="letras"><b aria-hidden="true">UÑAS</b><img src="portada.png" alt="" onerror="this.remove()"></div>
+  <div class="letras"><svg class="rm-svg" viewBox="-6 -12 470 190" aria-hidden="true">
+      <g class="rm-letras"></g>
+      <g class="rm-mano" opacity="0">
+        <g transform="rotate(-48) scale(.75)">
+          <!-- pincel -->
+          <path d="M-7 0 Q0 -7 7 0 L4 20 H-4 Z" fill="#fff"/>
+          <rect x="-3" y="19" width="6" height="30" fill="#c9c9cf"/>
+          <rect x="-13" y="47" width="26" height="46" rx="5" fill="#2b1d22"/>
+          <rect x="-8" y="51" width="4" height="38" rx="2" fill="#fff" opacity=".25"/>
+          <!-- mano -->
+          <g fill="#f2c4a8" stroke="#c98f74" stroke-width="2" stroke-linejoin="round">
+            <path d="M14 98 C44 98 58 122 54 150 L60 215 L4 215 C0 180 -10 160 -6 135 C-4 112 0 100 14 98Z"/>
+            <path d="M28 108 C56 104 70 124 62 142 C56 154 40 150 38 140 C40 126 30 122 18 122Z"/>
+            <path d="M30 136 C58 134 70 154 60 170 C52 180 38 172 38 164Z"/>
+            <path d="M22 104 C2 96 -22 80 -16 68 C-10 58 2 66 12 76 C22 84 34 92 40 104Z"/>
+            <path d="M-2 140 C-24 130 -30 100 -16 82 C-6 72 6 80 2 92 C-4 102 0 112 12 120Z"/>
+          </g>
+          <!-- uñas pintadas -->
+          <path d="M-15 68 C-12 61 -5 63 1 70 C-3 76 -10 77 -15 68Z" fill="var(--coral)"/>
+          <path d="M-15 84 C-9 77 1 80 0 87 C-5 92 -12 95 -17 92Z" fill="var(--coral)"/>
+        </g>
+      </g>
+    </svg><img src="portada.png" alt="" onerror="this.remove()"></div>
+<script>
+(function(){
+  var caja=document.querySelector('.letras'), g=caja.querySelector('.rm-letras'), mano=caja.querySelector('.rm-mano');
+  var trazos=[
+    'M30 40 V112 C30 163 105 163 105 112 V40',            // U
+    'M140 150 V40 L212 150 V40',                          // N
+    'M146 13 C160 -5 188 29 206 9',                       // tilde
+    'M245 150 L285 40 L325 150', 'M262 110 H308',         // A
+    'M425 58 C405 30 356 36 357 68 C358 98 428 92 428 122 C428 156 372 162 353 134' // S
+  ];
+  var NS='http://www.w3.org/2000/svg';
+  function crear(d,color,ancho,dx,op){
+    var p=document.createElementNS(NS,'path');
+    p.setAttribute('d',d); p.setAttribute('fill','none'); p.style.stroke=color;
+    p.setAttribute('stroke-width',ancho); p.setAttribute('stroke-linecap','round'); p.setAttribute('stroke-linejoin','round');
+    if(dx) p.setAttribute('transform','translate('+dx+','+dx+')');
+    if(op) p.setAttribute('opacity',op);
+    g.appendChild(p); return p;
+  }
+  var letras=trazos.map(function(d){
+    var base=crear(d,'#fff',26), brillo=crear(d,'var(--rosa)',4,-5,.55), largo=base.getTotalLength();
+    [base,brillo].forEach(function(p){p.style.strokeDasharray=largo+' '+(largo+40);});
+    return {base:base,brillo:brillo,largo:largo};
+  });
+  function pintar(l,n){ // n = largo pintado
+    l.base.style.strokeDashoffset=l.brillo.style.strokeDashoffset=l.largo-n;
+    l.base.style.visibility=l.brillo.style.visibility=n>0?'visible':'hidden';
+  }
+  function ubicar(x,y,o){ mano.setAttribute('transform','translate('+x+','+y+')'); mano.setAttribute('opacity',o); }
+
+  // armar la secuencia: viajar hasta cada trazo y pintarlo
+  var pasos=[], antes={x:470,y:190};
+  letras.forEach(function(l){
+    var ini=l.base.getPointAtLength(0);
+    pasos.push({tipo:'ir',de:antes,a:ini,dur:220});
+    pasos.push({tipo:'pintar',l:l,dur:l.largo*3.2});
+    antes=l.base.getPointAtLength(l.largo);
+  });
+  pasos.push({tipo:'salir',de:antes,a:{x:antes.x+90,y:antes.y+90},dur:600});
+
+  var cuadro, inicio;
+  function animar(t){
+    if(inicio===undefined) inicio=t;
+    var resto=t-inicio, i=0;
+    letras.forEach(function(l){pintar(l,0);});
+    while(i<pasos.length){
+      var p=pasos[i], k=Math.min(resto/p.dur,1);
+      if(p.tipo==='pintar'){ var n=p.l.largo*k; pintar(p.l,n); var q=p.l.base.getPointAtLength(n); ubicar(q.x,q.y,1); }
+      else ubicar(p.de.x+(p.a.x-p.de.x)*k, p.de.y+(p.a.y-p.de.y)*k, p.tipo==='salir'?1-k:1);
+      if(k<1){ cuadro=requestAnimationFrame(animar); return; }
+      resto-=p.dur; i++;
+    }
+    caja.classList.remove('pintando'); // al terminar aparece la foto
+  }
+  function empezar(){ cancelAnimationFrame(cuadro); caja.classList.add('pintando'); inicio=undefined; cuadro=requestAnimationFrame(animar); }
+
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ letras.forEach(function(l){pintar(l,l.largo);}); return; }
+  letras.forEach(function(l){pintar(l,0);});
+  caja.addEventListener('click',empezar);   // tocar para repetir
+  empezar();
+})();
+</script>
   <h1>Rosa Mosqueta, nails by Mel</h1>
   <a class="btn" href="#servicios">Ver servicios</a>
   <p>Paraná 1560, Cañada de Gómez</p>
@@ -91,8 +201,13 @@ footer{background:var(--rosa);text-align:center;padding:32px 20px;margin-top:64p
 <a class="carro" id="carro" href="#turno" hidden></a>
 
 <footer>
-  <p><a href="https://instagram.com/rosamosqueta_manicuria" target="_blank" rel="noopener">Instagram @rosamosqueta_manicuria</a></p>
-  <p><a href="https://wa.me/5493471515058" target="_blank" rel="noopener">WhatsApp 3471 515058</a></p>
+  <!-- Iconos: Font Awesome Free (CC BY 4.0) -->
+  <div class="redes">
+    <a class="red ig" href="https://instagram.com/rosamosqueta_manicuria" target="_blank" rel="noopener">
+      <span class="ico"><svg viewBox="0 0 448 512" aria-hidden="true"><path d="M224.3 141a115 115 0 1 0 -.6 230 115 115 0 1 0 .6-230zm-.6 40.4a74.6 74.6 0 1 1 .6 149.2 74.6 74.6 0 1 1 -.6-149.2zm93.4-45.1a26.8 26.8 0 1 1 53.6 0 26.8 26.8 0 1 1 -53.6 0zm129.7 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM399 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></svg></span><span><b>Instagram</b><small>@rosamosqueta_manicuria</small></span></a>
+    <a class="red wa" href="https://wa.me/5493471515058" target="_blank" rel="noopener">
+      <span class="ico"><svg viewBox="0 0 448 512" aria-hidden="true"><path d="M380.9 97.1c-41.9-42-97.7-65.1-157-65.1-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480 117.7 449.1c32.4 17.7 68.9 27 106.1 27l.1 0c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3 18.6-68.1-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1s56.2 81.2 56.1 130.5c0 101.8-84.9 184.6-186.6 184.6zM325.1 300.5c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8s-14.3 18-17.6 21.8c-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7 .9-6.9-.5-9.7s-12.5-30.1-17.1-41.2c-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2s-9.7 1.4-14.8 6.9c-5.1 5.6-19.4 19-19.4 46.3s19.9 53.7 22.6 57.4c2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4s4.6-24.1 3.2-26.4c-1.3-2.5-5-3.9-10.5-6.6z"/></svg></span><span><b>WhatsApp</b><small>3471 515058</small></span></a>
+  </div>
   <p>Lunes a viernes, 8:30 a 11:30 y 14:00 a 20:00</p>
 </footer>
 
