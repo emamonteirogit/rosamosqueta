@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rosa Mosqueta · Turnos de manicuría</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--tx:#4a2a32;--rosa:#f7b9c1;--coral:#d94f66}
+@media(prefers-color-scheme:dark){:root{--bg:#1f1418;--tx:#fbe9ec;--rosa:#8e4453;--coral:#ff8b9e}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 Poppins,sans-serif;overflow-x:hidden}
+.in{max-width:960px;margin:auto;padding:0 20px}
+a{color:inherit}
+nav{display:flex;justify-content:space-between;align-items:center;padding-top:16px;padding-bottom:8px}
+nav img{height:52px}
+.hero{background:var(--rosa);text-align:center}
+.letras{position:relative;display:flex;justify-content:center;align-items:center;height:clamp(260px,46vw,430px)}
+.letras b{font-size:clamp(5rem,23vw,15rem);font-weight:800;color:#fff;letter-spacing:.02em;line-height:1}
+.letras img{position:absolute;height:80%;max-width:70%;object-fit:contain;filter:drop-shadow(0 18px 20px #0003)}
+.btn{display:inline-block;padding:11px 30px;border:2px solid currentColor;border-radius:40px;background:none;color:inherit;font:600 .95rem Poppins,sans-serif;text-decoration:none;cursor:pointer}
+.ola{display:block;width:100%;height:70px;fill:var(--rosa)}
+h2{color:var(--coral);text-align:center;font-weight:800;font-size:1.8rem;margin:40px 0 24px}
+.pasos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;text-align:center}
+.pasos b{display:block;font-size:2.6rem;color:var(--coral)}
+.serv{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;margin:56px 0;background:var(--c);color:#3a1f26;border-radius:4px}
+.foto{height:320px;margin:-24px 0 24px 24px;background:#fff8 center/cover;display:grid;place-items:center;overflow:hidden}
+.foto img{width:100%;height:100%;object-fit:cover}
+.info{padding:28px}
+.info h3{font-size:1.7rem;line-height:1.2;margin:0 0 8px;font-weight:800}
+.precio{font-size:1.6rem;font-weight:600;margin:8px 0 18px}
+.precio s{font-size:1rem;opacity:.65;margin-right:10px}
+.serv:nth-child(even) .foto{order:2;margin:-24px 24px 24px 0}
+@media(max-width:640px){.serv{grid-template-columns:1fr}.serv .foto,.serv:nth-child(even) .foto{order:0;height:250px;margin:-20px 16px 0}}
+form{max-width:520px;margin:auto;display:grid;gap:14px}
+select,input{width:100%;padding:13px;font:inherit;background:var(--bg);color:var(--tx);border:2px solid var(--rosa);border-radius:14px}
+#aviso{margin:0;text-align:center;font-weight:600}
+footer{background:var(--rosa);text-align:center;padding:32px 20px;margin-top:64px}
+</style>
+</head>
+<body>
+<header class="hero">
+  <nav class="in"><img src="logo.png" alt="Rosa Mosqueta" onerror="this.replaceWith('Rosa Mosqueta')"><a class="btn" href="#turno">Reservar</a></nav>
+  <div class="letras"><b aria-hidden="true">UÑAS</b><img src="portada.png" alt="" onerror="this.remove()"></div>
+  <h1>Rosa Mosqueta, nails by Mel</h1>
+  <a class="btn" href="#servicios">Ver servicios</a>
+  <p>Paraná 1560, Cañada de Gómez</p>
+</header>
+<svg class="ola" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1200V25C1000 85 850 0 600 30S200 80 0 30Z"/></svg>
+
+<main class="in">
+  <h2>Cómo reservar</h2>
+  <div class="pasos">
+    <div><b>01</b>Elegí tu servicio</div>
+    <div><b>02</b>Elegí día y horario</div>
+    <div><b>03</b>Mel te confirma por WhatsApp</div>
+  </div>
+
+  <h2 id="servicios">Servicios</h2>
+  <div id="lista"></div>
+
+  <h2 id="turno">Tu turno</h2>
+  <form id="form">
+    <select id="servicio" required aria-label="Servicio"></select>
+    <input type="date" id="dia" required aria-label="Día">
+    <select id="hora" required aria-label="Horario"><option value="">Elegí primero el día</option></select>
+    <p id="aviso" aria-live="polite">Atención de lunes a viernes.</p>
+    <button class="btn">Consultar por WhatsApp</button>
+  </form>
+</main>
+
+<footer>
+  <p><a href="https://instagram.com/rosamosqueta_manicuria" target="_blank" rel="noopener">Instagram @rosamosqueta_manicuria</a></p>
+  <p><a href="https://wa.me/5493471515058" target="_blank" rel="noopener">WhatsApp 3471 515058</a></p>
+  <p>Lunes a viernes, 8:30 a 11:30 y 14:00 a 20:00</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script>
+const URL_CSV = 'https://docs.google.com/spreadsheets/d/1z3Scif6IUWygZvBpl3r51huW7_wb2vpZCC3spRD83SM/gviz/tq?tqx=out:csv&headers=1';
+
+const HORARIOS = ['08:30','10:00','14:00','15:30','17:00','18:30'];
+const BASE = ['Esmaltado semipermanente','Capping','Soft gel','Retirado'].map(servicio => ({ servicio }));
+const COLORES = ['#f8a5ae','#c4d68a','#ffcc85','#d5c2ee'];
+
+const $ = s => document.querySelector(s);
+const el = (tag, props = {}, ...hijos) => { const n = Object.assign(document.createElement(tag), props); n.append(...hijos); return n; };
+const lindo = s => { const t = s.trim().replace(/-/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); };
+const num = v => Number(String(v || '').replace(/\D/g, ''));
+const plata = n => '$' + n.toLocaleString('es-AR');
+// "Soft gel" busca la foto soft-gel.jpg
+const archivo = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().replace(/\s+/g, '-') + '.jpg';
+
+function mostrar(filas) {
+  const datos = filas.filter(f => f.servicio);
+  $('#servicio').replaceChildren(new Option('Elegí un servicio', ''), ...datos.map(f => new Option(lindo(f.servicio))));
+  $('#lista').replaceChildren(...datos.map((f, i) => {
+    const precio = num(f.precio), oferta = num(f.oferta);
+    const valor = el('p', { className: 'precio' });
+    if (!precio) valor.append('Consultar precio');
+    else if (oferta && oferta < precio) valor.append(el('s', {}, plata(precio)), plata(oferta));
+    else valor.append(plata(precio));
+    const foto = el('img', { src: archivo(f.servicio), alt: lindo(f.servicio), loading: 'lazy' });
+    foto.onerror = () => foto.replaceWith('Foto: ' + archivo(f.servicio));
+    const boton = el('button', { className: 'btn', type: 'button' }, 'Reservar');
+    boton.onclick = () => { $('#servicio').value = lindo(f.servicio); $('#turno').scrollIntoView(); };
+    const bloque = el('article', { className: 'serv' },
+      el('div', { className: 'foto' }, foto),
+      el('div', { className: 'info' }, el('h3', {}, lindo(f.servicio)), el('div', {}, 'Turno de 1 hora y media'), valor, boton));
+    bloque.style.setProperty('--c', COLORES[i % 4]);
+    return bloque;
+  }));
+}
+
+const iso = d => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+$('#dia').min = iso(new Date());
+$('#dia').onchange = () => {
+  const v = $('#dia').value, dia = new Date(v + 'T12:00').getDay();
+  const libres = dia > 0 && dia < 6 ? HORARIOS.filter(h => new Date(v + 'T' + h) > new Date()) : [];
+  $('#hora').replaceChildren(new Option(libres.length ? 'Elegí un horario' : 'Sin horarios ese día', ''), ...libres.map(h => new Option(h)));
+  $('#aviso').textContent = libres.length ? 'El turno queda confirmado cuando Mel responde.' : 'Elegí un día de lunes a viernes con horarios disponibles.';
+};
+$('#form').onsubmit = e => {
+  e.preventDefault();
+  const fecha = $('#dia').value.split('-').reverse().join('/');
+  const msg = `Hola Mel, quiero un turno para ${$('#servicio').value} el ${fecha} a las ${$('#hora').value}. ¿Está disponible?`;
+  window.open('https://wa.me/5493471515058?text=' + encodeURIComponent(msg), '_blank');
+};
+
+mostrar(BASE);
+if (URL_CSV) Papa.parse(URL_CSV, { download: true, header: true, skipEmptyLines: true,
+  transformHeader: h => h.trim().toLowerCase(),
+  complete: r => { if (r.data.some(f => f.servicio)) mostrar(r.data); } });
+</script>
+</body>
+</html>
