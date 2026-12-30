@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#f7b9c1">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <title>Rosa Mosqueta · Turnos de manicuría</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -43,12 +47,35 @@ select,input{width:100%;padding:13px;font:inherit;background:var(--bg);color:var
 #items button{border:0;background:none;color:var(--coral);cursor:pointer;font:inherit}
 dialog{max-width:min(420px,92vw);border:0;border-radius:18px;background:var(--bg);color:var(--tx);overflow-wrap:anywhere}
 footer{background:var(--rosa);text-align:center;padding:32px 20px;margin-top:64px}
+
+.letras b i{display:inline-block;font-style:normal;animation:entrar .8s cubic-bezier(.2,1.6,.4,1) both,flotar 3.5s ease-in-out 1.2s infinite}
+.letras b i:nth-child(2){animation-delay:.15s,1.4s}.letras b i:nth-child(3){animation-delay:.3s,1.6s}.letras b i:nth-child(4){animation-delay:.45s,1.8s}
+@keyframes entrar{from{opacity:0;transform:translateY(80px) scale(.5) rotate(-12deg)}}
+@keyframes flotar{50%{transform:translateY(-10px)}}
+.letras img{animation:aparecer 1s .7s both}
+@keyframes aparecer{from{opacity:0;scale:.8}}
+.btn{transition:transform .25s,box-shadow .25s,background .25s,color .25s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 10px 20px #0003;background:var(--coral);border-color:var(--coral);color:var(--bg)}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.6;transform:none}
+form .btn:last-of-type{background:var(--coral);border-color:var(--coral);color:var(--bg)}
+.ver{opacity:0;transform:translateY(40px);transition:opacity .7s,transform .7s}
+.ver.visto{opacity:1;transform:none}
+.foto img{transition:transform .6s}.serv:hover .foto img{transform:scale(1.07)}
+.redes{display:flex;justify-content:center;gap:18px;margin-bottom:16px}
+.redes a{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:1.7rem;color:#fff;transition:transform .3s,box-shadow .3s}
+.redes a:hover{transform:translateY(-5px) rotate(8deg);box-shadow:0 12px 22px #0004}
+.ig{background:linear-gradient(45deg,#f09433,#dc2743,#bc1888)}.wa{background:#1faa53}
+.carro{animation:latido 1.8s ease-in-out infinite}
+@keyframes latido{50%{transform:scale(1.06)}}
+#instalar[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.ver{opacity:1;transform:none}}
 </style>
 </head>
 <body>
 <header class="hero">
   <nav class="in"><img src="logo.png" alt="Rosa Mosqueta" onerror="this.replaceWith('Rosa Mosqueta')"><a class="btn" href="#turno">Reservar</a></nav>
-  <div class="letras"><b aria-hidden="true">UÑAS</b><img src="portada.png" alt="" onerror="this.remove()"></div>
+  <div class="letras"><b aria-hidden="true"><i>U</i><i>Ñ</i><i>A</i><i>S</i></b><img src="portada.png" alt="" onerror="this.remove()"></div>
   <h1>Rosa Mosqueta, nails by Mel</h1>
   <a class="btn" href="#servicios">Ver servicios</a>
   <p>Paraná 1560, Cañada de Gómez</p>
@@ -91,8 +118,11 @@ footer{background:var(--rosa);text-align:center;padding:32px 20px;margin-top:64p
 <a class="carro" id="carro" href="#turno" hidden></a>
 
 <footer>
-  <p><a href="https://instagram.com/rosamosqueta_manicuria" target="_blank" rel="noopener">Instagram @rosamosqueta_manicuria</a></p>
-  <p><a href="https://wa.me/5493471515058" target="_blank" rel="noopener">WhatsApp 3471 515058</a></p>
+  <div class="redes">
+    <a class="ig" href="https://instagram.com/rosamosqueta_manicuria" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+    <a class="wa" href="https://wa.me/5493471515058" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+  </div>
+  <button class="btn" type="button" id="instalar" hidden>Instalar app</button>
   <p>Lunes a viernes, 8:30 a 11:30 y 14:00 a 20:00</p>
 </footer>
 
@@ -199,6 +229,18 @@ document.querySelectorAll('[data-copiar]').forEach(b => b.onclick = async () => 
   catch { b.textContent = 'Copialo a mano'; }
 });
 $('#alias').textContent = ALIAS || 'a confirmar';
+
+// Aparición al hacer scroll
+const visor = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visto'); visor.unobserve(e.target); } }), { threshold: .1 });
+const animar = () => document.querySelectorAll('main h2, .pasos > div, .serv, #form').forEach(n => { if (!n.classList.contains('visto')) { n.classList.add('ver'); visor.observe(n); } });
+animar();
+new MutationObserver(animar).observe($('#lista'), { childList: true });
+
+// App instalable
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+let aviso;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); aviso = e; $('#instalar').hidden = false; });
+$('#instalar').onclick = async () => { await aviso.prompt(); $('#instalar').hidden = true; };
 </script>
 </body>
 </html>
